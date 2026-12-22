@@ -2,31 +2,44 @@ name: Build and Test
 
 on:
   push:
-    branches:
-      - main
+    branches: [main]
   pull_request:
-    branches:
-      - main
+    branches: [main]
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
 
     steps:
-      - name: Checkout code
-        uses: actions/checkout@v3
+      - uses: actions/checkout@v4
 
-      - name: Set up JDK 22
-        uses: actions/setup-java@v3
+      - uses: actions/setup-java@v4
         with:
-          distribution: 'temurin'
-          java-version: '22'
+          distribution: temurin
+          java-version: 21
 
-      - name: Grant execute permission for gradlew
-        run: chmod +x ./gradlew
+      - uses: gradle/actions/setup-gradle@v4
 
-      - name: Build with Gradle
-        run: ./gradlew build
+      - name: Build and test
+        shell: bash
+        run: |
+          chmod +x gradlew
+          ./gradlew build
 
-      - name: Run tests
-        run: ./gradlew test
+      # Kept with each run, ready to try on a real machine or attach to a release.
+      - name: Package
+        shell: bash
+        run: ./gradlew packageDistributionForCurrentOS
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MediaGetter-${{ matrix.os }}
+          path: |
+            build/compose/binaries/main/msi/*.msi
+            build/compose/binaries/main/exe/*.exe
+            build/compose/binaries/main/dmg/*.dmg
+            build/compose/binaries/main/deb/*.deb

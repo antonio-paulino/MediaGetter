@@ -1,5 +1,6 @@
 package pt.paulinoo.mediagetter.ui.theme
 
+import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
@@ -64,3 +65,10 @@ fun MediaGetterTheme(
         content = content
     )
 }
+
+/** Material 3 has no role for success, so these complete the palette. */
+val ColorScheme.successContainer: Color
+    get() = if (this === DarkColors) Color(0xFF1B5E20) else Color(0xFFC8E6C9)
+
+val ColorScheme.onSuccessContainer: Color
+    get() = if (this === DarkColors) Color(0xFFB9F6CA) else Color(0xFF0D3B12)

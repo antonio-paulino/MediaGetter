@@ -1,141 +1,181 @@
 # MediaGetter
 
-<img src="icons/MediaGetter.ico" width="72" align="left" alt="MediaGetter">
+<img src="packaging/windows/MediaGetter.ico" width="72" align="left" alt="MediaGetter">
 
-A **Windows desktop app** for downloading video and audio from YouTube (and the
-1000+ other sites supported by yt-dlp). Search by keyword or paste a URL, pick
-your quality and format, and download — with real-time progress (percentage,
-speed and ETA).
+A clean, lightweight **desktop GUI for [yt-dlp](https://github.com/yt-dlp/yt-dlp)**.
+Search YouTube or paste a URL (from any of the 1000+ sites yt-dlp supports),
+pick your quality and format, and download — with real-time progress, a download
+queue and a polished Material 3 interface.
 
 <br clear="left">
 
-Built with **Kotlin + Compose Desktop (Material 3)**. Under the hood it drives
-[`yt-dlp`](https://github.com/yt-dlp/yt-dlp) and [`ffmpeg`](https://ffmpeg.org/),
-both of which are downloaded automatically on first launch — you don't need to
-install anything yourself.
+Built with **Kotlin + Compose Desktop**. It drives `yt-dlp` and `ffmpeg` under the
+hood. The Windows app ships with ffmpeg inside, and anything else that is missing is
+fetched automatically, so there's nothing to install by hand.
 
 ---
 
 ## Features
 
 ### Download
-- 🔎 **Search** YouTube or **download directly from a URL**
-- 📋 **Playlists & channels** — detected automatically; pick which entries to
-  download and add them all to the queue at once
-- 🗂️ **Download queue** — every download runs through a queue with per-item
-  progress, **cancel / retry / remove**, and **parallel downloads** (1–4 at once)
-- 🎚️ Pick **video quality** (with FPS and file size) or **audio only**
-- 🎵 **Audio conversion** — MP3 / M4A / Opus / FLAC / WAV, or keep the original
-  (cover art is embedded for MP3/M4A/FLAC)
-- ✂️ **Clip a section** — download only a `start–end` range
-- 🛡️ **SponsorBlock** — automatically remove sponsors, intros, outros, etc.
-- 💬 **Subtitles** — embed subtitles (including auto-generated), by language
-- 📑 **Chapters** — embed chapters into the file
+- 🔎 **Search** YouTube or **download from a URL** (any yt-dlp-supported site)
+- 📋 **Playlists & channels** of any length — choose which entries to grab; files are numbered,
+  kept in their own folder, and the ones you already have are skipped
+- 🚀 **One-click download** from the search results or from a link you've just copied, repeating
+  the choices of your last download. Links can also be dragged in from the browser
+- 🔑 **Private, members-only and age-restricted videos**, using the sign-ins of your browser
+  or a `cookies.txt` file
+- 🗂️ **Download queue** — parallel downloads (1–4), per-item progress and
+  **cancel / retry / remove**. It survives closing the app: unfinished downloads resume
+- 🎚️ Pick **video quality** (resolution, FPS, size) or **audio only**
+- 🎵 **Audio conversion** — MP3 / M4A / Opus / FLAC / WAV (cover art embedded where supported)
+- ✂️ **Clip a section**, 🛡️ **SponsorBlock** removal, 💬 **subtitles**, 📑 **chapters**
 - ⚡ **One-click presets** — Best, 1080p, Smallest, MP3
-- 📊 **Real-time progress** — percentage, speed, ETA and phase
-  (downloading / merging / finalizing)
-- 📁 Choose the **output folder** (per download or as a default)
-- 🗂️ Completion notification with an **Open folder** button
+- 🎯 **Max-compatibility mode** — prefer H.264/AAC MP4 for playback on any device
+- 📊 Real-time **progress** (percentage, speed, ETA, phase)
+- 📁 Per-download or default **output folder**; existing files are never overwritten
 
 ### App
-- 🌙 **Light / dark theme** (remembered between sessions)
-- ⚙️ **Settings** persisted to `~/.mediagetter/settings.json`:
-  default folder, default audio format, speed limit, parallel downloads,
-  default options
-- 🔧 **Reliability** — shows the yt-dlp version and lets you **update it in-app**;
-  optional speed limit; optional JavaScript runtime (deno) for maximum
-  extraction compatibility
-- 📦 Metadata and thumbnail embedded into the final file
-
-Downloads are saved to your **Downloads** folder by default.
+- 🔔 A **notification** when the queue finishes while you're elsewhere, and progress on the
+  **taskbar** button
+- 🆕 Tells you when a **new version** is out (can be turned off)
+- 🌙 **Light / dark theme**, persisted with the rest of your settings
+- ⚙️ **Settings** in `~/.mediagetter/settings.json` (folder, default format,
+  speed limit, parallel downloads, JS runtime, …)
+- 🔧 Keeps **yt-dlp up to date** automatically (checked every 3 days; can be turned off)
 
 ---
 
-## Using the app (end user)
+## Cross-platform
 
-You don't need Java or anything else installed — the app bundles everything.
+MediaGetter is developed and tested on **Windows**. The code also supports **macOS and
+Linux**, but those are not regularly tested. Each tool is taken from the first place
+that has it:
 
-1. Get the app (see [Packaging](#packaging) or your build artifacts).
-2. **Portable version:** open the `MediaGetter` folder and **double-click**
-   `MediaGetter.exe`.
-3. **Installer:** run the `.msi` and follow the wizard (it creates a Start menu
-   shortcut).
+| Tool   | 1. Bundled | 2. System (`PATH`) | 3. Auto-download |
+|--------|:----------:|:------------------:|------------------|
+| ffmpeg | ✅ Windows | ✅ | Windows (gyan.dev), Linux (johnvansickle), macOS (evermeet) |
+| yt-dlp | —¹ | ✅ | all platforms (official release binary) |
+| JavaScript runtime² | — | ✅ deno or node | deno, if enabled in Settings |
 
-> On first launch the app downloads `yt-dlp` and `ffmpeg` into
-> `%USERPROFILE%\.mediagetter`. This can take a few seconds.
-
----
-
-## Development
-
-Requirements: **JDK 17+** (tested with JDK 21). Gradle is included via the wrapper.
-
-```powershell
-# Run from source
-.\gradlew run
-```
+¹ Not bundled on purpose: sites change constantly, so a shipped copy would soon be stale.<br>
+² yt-dlp needs one for full YouTube support; without it some formats are missing.
 
 ---
 
-## Packaging
+## Run / build / test
 
-### Portable version (double-click, no install)
+Requirements: **JDK 21** installed. Gradle finds and uses it even if `JAVA_HOME` points to
+another version, and comes with the wrapper.
 
-```powershell
-.\gradlew createDistributable
+```bash
+./gradlew run     # run from source
+./gradlew test    # run the unit tests
+./gradlew build   # compile + test
 ```
 
-Output: `build\compose\binaries\main\app\MediaGetter\`, containing
-`MediaGetter.exe` plus a bundled Java runtime. To distribute it, copy/zip the
-**whole folder** (the `.exe` needs the sibling folders next to it).
+### Packaging
 
-### `.msi` installer
-
-```powershell
-.\gradlew packageMsi
+```bash
+./gradlew createDistributable   # portable app image (folder with the launcher + bundled JRE)
+./gradlew packageMsi            # Windows installer (.msi) — WiX is fetched automatically
+./gradlew packageDmg            # macOS (on a Mac)
+./gradlew packageDeb            # Debian/Ubuntu (on Linux)
 ```
 
-Output: `build\compose\binaries\main\msi\`. Compose Desktop downloads the WiX
-Toolset automatically — you don't need to install it.
+The Windows installer/icon are configured in `build.gradle.kts`; `createDistributable`
+works on every platform and produces a native launcher plus a trimmed bundled runtime.
+
+On Windows, the first `run` or packaging build downloads a pinned ffmpeg (~120 MB),
+checks its SHA-256 and caches it in the Gradle home. To upgrade ffmpeg, change
+`ffmpegVersion` and `ffmpegSha256` in `build.gradle.kts`.
+
+---
+
+## Architecture
+
+MediaGetter is a careful **GUI over the yt-dlp and ffmpeg command lines**. The code is
+split into layers, and dependencies only ever point inwards:
+
+```
+        ui  ──────►  application  ──────►  domain
+                          ▲                   ▲
+                          └── infrastructure ─┘
+```
+
+| Package | Holds | May depend on |
+|---------|-------|---------------|
+| `domain` | Models and pure decisions: which tracks to pick, what the user's input means | nothing |
+| `application` | What the app does: download queue, settings, tools. Declares *ports*, the interfaces it needs from the outside | `domain` |
+| `infrastructure` | Implements the ports with yt-dlp, processes, files and the desktop | `application`, `domain` |
+| `ui` | Compose screens, one package per feature, each driven by a view model | `application`, `domain` |
+
+`AppContainer` is the composition root: the one place that knows the concrete classes and
+wires them together. There are no global singletons holding state, so every part can be
+tested with simple fakes.
+
+### Where to look
+
+| To change… | Go to |
+|------------|-------|
+| The flags passed to yt-dlp | `infrastructure/ytdlp/YtDlpArguments` |
+| How yt-dlp's output is read | `VideoParser`, `ListingParser`, `ProgressParser`, `YtDlpErrors` (same package) |
+| Which formats are chosen by default or by a preset | `domain/format` |
+| Queue order, parallelism, cancel and retry | `application/download/DownloadQueue` |
+| Where tools are found or downloaded from | `infrastructure/tools` (`ToolFactory`, `ToolCatalog`) |
+| Startup and shutdown order | `application/AppSession` |
+| A screen | `ui/<feature>`; shared pieces are in `ui/components` |
+| Dependency versions | `gradle/libs.versions.toml` |
+
+### Decisions worth knowing
+
+- **Each download runs in a private hidden folder** next to its destination
+  (`DownloadWorkspace`). Only the finished file leaves it, so leftovers never mix with the
+  user's files and a failed download can resume.
+- **Cancelling kills the whole process tree** (`ProcessRunner`): yt-dlp's executable is a
+  launcher that spawns the real program, which spawns ffmpeg.
+- **Files are written to the side and then moved into place** (`AtomicFiles`,
+  `ToolInstaller`), so a crash or lost connection can't leave a corrupt one.
+- **Only `UserFacingException` messages reach the screen.** Anything else shows a generic
+  message, with the details in `~/.mediagetter/mediagetter.log` (restarted each session).
+
+- **yt-dlp only sees a copy of the user's cookie file** (`CookieJar`), as it rewrites the one
+  it is given. The copy is deleted as soon as the command ends.
+- **The clipboard is only read when the window gains focus**, and only links to known media
+  sites are offered. Nothing else is kept or logged.
+
+### Tests
+
+The suite needs no network and runs in seconds. `ArchitectureTest` fails the build if a
+layer imports one it shouldn't, or if a source file outgrows 200 lines.
+
+### Lightweight by design
+- The JVM settings in `build.gradle.kts` were chosen by measuring the packaged app: a small
+  initial heap, the serial collector and no optimising compiler. It also bundles a trimmed JRE.
+- The few icons in use live in `AppIcons`, instead of a 38 MB library.
+- `ProcessRunner` keeps only the tail of CLI output, so long downloads can't grow
+  memory without bound.
+- The queue is event-driven: when nothing is downloading, nothing runs.
 
 ---
 
 ## Icon
 
-The icon lives at `icons/MediaGetter.ico` (multi-resolution: 16→256 px) and is
-wired into the build in `build.gradle.kts` (`windows { iconFile.set(...) }`).
-The window/taskbar icon is loaded from `src/main/resources/icon.png`.
-
-To regenerate it (e.g. after changing the design):
+`packaging/windows/MediaGetter.ico` (16→256 px) is used by the Windows build, and
+`src/main/resources/icon.png` by the window and taskbar. Regenerate the former with:
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File build-tools\make-icon.ps1
-```
-
----
-
-## Project structure
-
-```
-src/main/kotlin/pt/paulinoo/mediagetter/
-├─ Main.kt                  # app entry point + window
-├─ model/                   # data models (VideoInfo, formats, options, settings, presets)
-├─ service/
-│  ├─ ProcessRunner.kt      # runs external processes with streamed output
-│  ├─ YtDlpService.kt       # info, search and download via yt-dlp
-│  ├─ YtDlpManager.kt       # installs/updates yt-dlp, reports its version
-│  ├─ FfmpegManager.kt      # installs ffmpeg
-│  ├─ DenoManager.kt        # optional JS runtime, downloaded on demand
-│  ├─ YtDlpConfig.kt        # process-wide yt-dlp knobs (JS runtime, rate limit)
-│  └─ SettingsManager.kt    # loads/saves settings as JSON
-├─ viewmodel/               # UI state + download queue (MVVM)
-├─ ui/                      # composables (App, settings, queue, playlist, cards, theme, logo)
-└─ util/Format.kt           # size and duration formatting
+powershell -ExecutionPolicy Bypass -File packaging\windows\make-icon.ps1
 ```
 
 ---
 
 ## License
 
-Personal use. Respect YouTube's Terms of Service and the copyright of the
+Personal use. Respect each site's Terms of Service and the copyright of the
 content you download.
+
+Windows packages include unmodified [ffmpeg](https://ffmpeg.org) executables from the
+[gyan.dev builds](https://github.com/GyanD/codexffmpeg/releases), licensed under the
+GPL v3. The licence and build details (`ffmpeg-LICENSE.txt`, `ffmpeg-README.txt`) are
+in the app's `resources` folder.
