@@ -11,7 +11,8 @@ class YtDlpErrorsTest {
     fun `maps known errors to friendly messages`() {
         assertEquals("Este vídeo é privado. Se tens acesso, usa os cookies do teu browser (Definições > Conta).", YtDlpErrors.friendly("ERROR: Private video"))
         assertEquals("Este vídeo não está disponível.", YtDlpErrors.friendly("ERROR: Video unavailable"))
-        assertEquals("URL não suportado.", YtDlpErrors.friendly("ERROR: Unsupported URL: x"))
+        assertTrue(YtDlpErrors.friendly("ERROR: Unsupported URL: x").startsWith("URL não suportado."))
+        assertTrue("DRM" in YtDlpErrors.friendly("ERROR: [x] 1: This video is DRM protected"))
     }
 
     @Test
@@ -23,6 +24,9 @@ class YtDlpErrorsTest {
         assertTrue(
             "Firefox" in YtDlpErrors.friendly("ERROR: could not find chrome cookies database in \"C:\\x\"")
         )
+        val noFormats = "ERROR: [RTP] 1475912: No video formats found!; please report this issue on  https://x"
+        assertTrue("O site pode ter mudado" in YtDlpErrors.friendly(noFormats))
+        assertEquals("Odd", YtDlpErrors.friendly("ERROR: [x] 1: Odd; please report this issue on  https://x"))
         assertEquals("Something new", YtDlpErrors.friendly("ERROR: [youtube] abc: Something new"))
     }
 

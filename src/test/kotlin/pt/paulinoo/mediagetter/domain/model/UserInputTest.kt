@@ -23,6 +23,7 @@ class UserInputTest {
         assertEquals("https://x.com/a", MediaUrl.fromText(" https://x.com/a\n"))
         assertNull(MediaUrl.fromText("see https://x.com/a"))
         assertTrue(MediaUrl.isMediaSite("https://m.youtube.com/watch?v=a"))
+        assertTrue(MediaUrl.isMediaSite("https://www.rtp.pt/play/p1/e2/x"))
         assertTrue(listOf("https://notyoutube.com/a", "https://e.com/?u=youtube.com").none(MediaUrl::isMediaSite))
 
         val canonical = "https://www.youtube.com/watch?v=jNQXAC9IVRw"

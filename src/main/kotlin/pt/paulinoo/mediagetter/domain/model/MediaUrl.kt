@@ -7,7 +7,8 @@ object MediaUrl {
 
     private val MEDIA_SITES = setOf(
         "youtube.com", "youtu.be", "vimeo.com", "dailymotion.com", "twitch.tv", "tiktok.com",
-        "instagram.com", "facebook.com", "x.com", "twitter.com", "reddit.com", "soundcloud.com", "bandcamp.com"
+        "instagram.com", "facebook.com", "x.com", "twitter.com", "reddit.com", "soundcloud.com", "bandcamp.com",
+        "rtp.pt", "tviplayer.iol.pt"
     )
 
     private val YOUTUBE_ID = Regex("""(?:youtu\.be/|youtube\.com/shorts/|youtube\.com/watch\?(?:.*&)?v=)([\w-]{11})""")
